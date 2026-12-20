@@ -128,10 +128,33 @@
 
 ```aura width=860 height=140
 (function() {
+ function formatStat(val) {
+   var n = Number(val);
+   if (!isFinite(n)) return String(val == null ? 0 : val);
+   var sign = n < 0 ? '-' : '';
+   var abs = Math.abs(n);
+   if (abs < 1000) return sign + String(Math.round(abs));
+   var units = [
+     { limit: 1e9, suffix: 'B' },
+     { limit: 1e6, suffix: 'M' },
+     { limit: 1e3, suffix: 'K' },
+   ];
+   for (var i = 0; i < units.length; i++) {
+     if (abs >= units[i].limit) {
+       var scaled = Math.round((abs / units[i].limit) * 10) / 10;
+       if (scaled >= 1000 && i > 0) return sign + '1' + units[i - 1].suffix;
+       var text = scaled.toFixed(1);
+       if (text.slice(-2) === '.0') text = text.slice(0, -2);
+       return sign + text + units[i].suffix;
+     }
+   }
+   return sign + String(Math.round(abs));
+ }
+
  var stats = [
-   { label: 'Repos', value: String(github.stats.totalRepos), color: '#a78bfa' },
-   { label: 'Stars', value: String(github.stats.totalStars), color: '#60a5fa' },
-   { label: 'Commits', value: String(github.stats.totalCommits), color: '#f59e0b' },
+   { label: 'Repos', value: formatStat(github.stats.totalRepos), color: '#a78bfa' },
+   { label: 'Stars', value: formatStat(github.stats.totalStars), color: '#60a5fa' },
+   { label: 'Commits', value: formatStat(github.stats.totalCommits), color: '#f59e0b' },
  ];
 
  return (
@@ -176,6 +199,9 @@
          #glow-3 { animation: float-fast 9s ease-in-out infinite; }
          #glow-4 { animation: float-diagonal 10s ease-in-out infinite; }
          #glow-5 { animation: float-wave 14s ease-in-out infinite; }
+         @media (prefers-reduced-motion: reduce) {
+           #glow-1, #glow-2, #glow-3, #glow-4, #glow-5 { animation: none; }
+         }
        `}
      </style>
 
@@ -223,7 +249,7 @@
            <div style={{ display:'flex', fontSize:30, fontWeight:800, color:s.color, lineHeight:1 }}>
              {s.value}
            </div>
-           <div style={{ display:'flex', fontSize:11, color:'rgba(200,195,225,0.45)', fontWeight:600, letterSpacing:'1.5px' }}>
+           <div style={{ display:'flex', fontSize:11, color:'rgba(200,195,225,0.68)', fontWeight:600, letterSpacing:'1.5px' }}>
              {s.label.toUpperCase()}
            </div>
          </div>
@@ -479,7 +505,7 @@
 <div style={{ width:'100%', height:'100%' }} />
 ```
 
-```aura width=150 height=44 link="https://yashchaudhari.me/" inline
+```aura width=150 height=44 link="https://yashchaudhari.is-a.dev/" inline
 <SocialMediaButton
   icon="https://raw.githubusercontent.com/YashChaudhari999/YashChaudhari999/main/icons/YC.png"
   text="Portfolio"
